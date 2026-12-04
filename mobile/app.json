@@ -7,6 +7,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "2",
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false

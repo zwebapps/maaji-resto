@@ -63,6 +63,9 @@ certificate, keystore, `.p8`/`.p12` or password.**
 
 ## Status 2026-11-23
 
+- **iOS (2026-12-04):** build **1.0.0 (2)** archived with **Xcode 27.2 /
+  iOS 27.2 SDK** (fixes ITMS-90725, the April 2027 SDK rule) and uploaded.
+  `ios.buildNumber` in `app.json` is now `"2"` — raise it for every upload.
 - **iOS (2026-11-24):** App Store Connect app created ("Maaji Restaurant",
   SKU `maaji-restaurant-ios`). Build **1.0.0 (1) uploaded** from
   `ios/build/Maaji.xcarchive` and processing. Warnings only: dSYMs missing
