@@ -63,6 +63,17 @@ certificate, keystore, `.p8`/`.p12` or password.**
 
 ## Status 2026-11-23
 
+- **iOS (2026-12-05):** App Review **rejected 1.0.0 (2)** — guideline 2.1,
+  "crashed on launch". Cause: an app built with the iOS 27 SDK must adopt
+  the UIScene life cycle or iOS 27 kills it at launch ("UIScene life cycle
+  is required for apps built with this SDK"); build 1 used the iOS 26 SDK,
+  so it never showed. Fixed by `plugins/withSceneLifecycle.js` (scene
+  manifest + `AppDelegate` handing the window to Expo's
+  `EXExpoAppSceneDelegate`). Next upload: prebuild, `ios.buildNumber` →
+  `"3"`, archive, and **launch the Release build on an iOS 27 simulator or
+  device before uploading**. Note `expo prebuild -p ios` regenerated `ios/`
+  from scratch and removed `ios/build` (incl. `ExportOptions.plist`) —
+  recreate it before `-exportArchive`.
 - **iOS (2026-12-04):** build **1.0.0 (2)** archived with **Xcode 27.2 /
   iOS 27.2 SDK** (fixes ITMS-90725, the April 2027 SDK rule) and uploaded.
   `ios.buildNumber` in `app.json` is now `"2"` — raise it for every upload.

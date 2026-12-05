@@ -156,6 +156,9 @@ module.exports = ({ config }) => {
     // Release AABs are signed with the Play upload key from Gradle
     // properties (~/.gradle/gradle.properties), never the debug key.
     "./plugins/withReleaseSigning",
+    // iOS 27 kills an app built with its SDK at launch unless it adopts the
+    // UIScene life cycle — App Review rejected 1.0.0 (2) for it (2026-12-05).
+    "./plugins/withSceneLifecycle",
     // The launch screen. Since SDK 52 the root `splash` key is ignored —
     // without this plugin iOS pointed at a splash image that was never
     // generated and Android fell back to a system default, so guests saw
