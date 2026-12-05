@@ -63,6 +63,12 @@ certificate, keystore, `.p8`/`.p12` or password.**
 
 ## Status 2026-11-23
 
+- **iOS (2026-12-05, later):** build **1.0.0 (3)** with the scene fix
+  archived (Xcode 27.2 / iOS 27.2 SDK) and **uploaded** to App Store
+  Connect from `ios/build/Maaji.xcarchive` (`ios/build/ExportOptions.plist`:
+  `app-store-connect`, `upload`, team NFHFDX372C). Same dSYM warnings as
+  before for the prebuilt frameworks. Next: attach build 3 to version 1.0
+  and resubmit, telling App Review the iOS 27 launch crash is fixed.
 - **iOS (2026-12-05):** App Review **rejected 1.0.0 (2)** — guideline 2.1,
   "crashed on launch". Cause: an app built with the iOS 27 SDK must adopt
   the UIScene life cycle or iOS 27 kills it at launch ("UIScene life cycle
