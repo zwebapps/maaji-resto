@@ -106,6 +106,56 @@ certificate, keystore, `.p8`/`.p12` or password.**
   of `elvoriatech`. Log in as Elvoria, or invite zahoor1989 to the
   organisation on expo.dev, before `eas build`.
 
+## iOS: Apple Pay in the app (next update, 1.0.1)
+
+Builds up to 1.0.0 (3) have **no Apple Pay** — the app only offers it when
+it is built with `APPLE_MERCHANT_ID`. Google Pay on Android needs no build
+(already on in Stripe and ticked in Settings → "Payment methods you
+accept"; both wallets must stay ticked there or the app hides them). Ship
+it as an update once 1.0.0 is approved — a new build now would restart
+the running review.
+
+**⛔ You (Apple + Stripe accounts):**
+
+1. developer.apple.com → Identifiers → **Merchant IDs** → `+` →
+   `merchant.de.maajirestaurant.app` (description "Maaji Restaurant").
+2. Identifiers → App ID `de.maajirestaurant.app` → tick **Apple Pay
+   Payment Processing** → Configure → select that merchant ID → Save.
+3. dashboard.stripe.com (**live**) → Settings → Payment methods → Apple
+   Pay → **iOS certificates** → Add new application → download Stripe's
+   `.certSigningRequest`.
+4. Back in Apple Developer → the merchant ID → **Apple Pay Payment
+   Processing Certificate** → Create → upload that file → download the
+   `.cer` → upload it to Stripe on the same screen.
+
+The web domain is already registered (Stripe payment method domain
+`maaji-freiburg.com`, Apple Pay + Google Pay active, 2026-12-09).
+
+**Build (from `mobile/`, after steps 1–4):**
+
+```bash
+pnpm --dir .. brand:mobile --venue maaji-restaurant --version 1.0.1   # new store version
+# app.json: "ios.buildNumber": "4"
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+export APPLE_MERCHANT_ID=merchant.de.maajirestaurant.app
+export EXPO_PUBLIC_API_URL=https://maaji-freiburg.com EXPO_PUBLIC_VENUE_TIMEZONE=Europe/Berlin
+npx expo prebuild -p ios --no-install && (cd ios && pod install)
+```
+
+`APPLE_MERCHANT_ID` must be set for **both** prebuild and archive: prebuild
+writes the `com.apple.developer.in-app-payments` entitlement, and the JS
+bundle reads `applePayEnabled` / `appleMerchantId` from the config at
+build time. Without it the build silently has no Apple Pay.
+
+Check before uploading (empty output = no Apple Pay in the build):
+
+```bash
+codesign -d --entitlements :- ios/build/Maaji.xcarchive/Products/Applications/Maaji.app | grep -A2 in-app-payments
+```
+
+Signing fails with "provisioning profile doesn't include the Apple Pay
+capability" if steps 1–2 were skipped.
+
 ## Android: local build + upload key (decided 2026-11-24 — no EAS for Maaji)
 
 Maaji's Android app is built on this Mac with Gradle and uploaded by hand to
