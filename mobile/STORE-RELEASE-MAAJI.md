@@ -20,9 +20,12 @@ this file is the Maaji-specific checklist.
 | Expo / EAS owner | `elvoriatech` (Elvoria account — log in with it before building) |
 | Server baked into the build | `https://maaji-freiburg.com` (eas.json `production`) |
 
-A new version for a later release:
-`pnpm brand:mobile --venue maaji-restaurant --version 1.0.1` in the repo root,
-then commit `mobile/brand.generated.json`.
+A new version for a later release: change only `"version"` in
+`mobile/brand.generated.json` by hand, and raise `ios.buildNumber` /
+`android.versionCode` in `app.json`. **Do not run `pnpm brand:mobile`** for
+Maaji: on 2026-12-11 it rewrote the bundle ID and package to
+`com.elvoria.maajirestaurant` and regenerated the icons. Shipping that
+would be a different app, not an update.
 
 ## Done in the repo
 
@@ -108,6 +111,10 @@ certificate, keystore, `.p8`/`.p12` or password.**
 
 ## iOS: Apple Pay in the app (next update, 1.0.1)
 
+**Status 2026-12-11:** 1.0.0 approved; Apple + Stripe steps 1–4 done
+(Stripe iOS certificate valid to 2029-01-09); **1.0.1 (4) built with Apple Pay**
+and uploaded.
+
 Builds up to 1.0.0 (3) have **no Apple Pay** — the app only offers it when
 it is built with `APPLE_MERCHANT_ID`. Google Pay on Android needs no build
 (already on in Stripe and ticked in Settings → "Payment methods you
@@ -134,7 +141,7 @@ The web domain is already registered (Stripe payment method domain
 **Build (from `mobile/`, after steps 1–4):**
 
 ```bash
-pnpm --dir .. brand:mobile --venue maaji-restaurant --version 1.0.1   # new store version
+# brand.generated.json: "version": "1.0.1" (by hand, see top)
 # app.json: "ios.buildNumber": "4"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 export APPLE_MERCHANT_ID=merchant.de.maajirestaurant.app
@@ -184,7 +191,8 @@ cd android && EXPO_PUBLIC_API_URL=https://maaji-freiburg.com EXPO_PUBLIC_VENUE_T
 Output: `android/app/build/outputs/bundle/release/app-release.aab`.
 For every update raise `expo.android.versionCode` in `app.json` by one
 (Play refuses a number it has seen; 1.0.0 shipped as **1**), and for a new
-version name run `pnpm brand:mobile --venue maaji-restaurant --version 1.0.1`.
+version name edit `"version"` in `brand.generated.json` by hand (not
+`pnpm brand:mobile`, see top).
 
 For the dispatch-QR app link: Play Console → App signing → the **app signing
 key** SHA-256 (Google's, not ours) into `public/.well-known/assetlinks.json`

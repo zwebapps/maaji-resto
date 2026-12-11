@@ -39,7 +39,7 @@
     "name": "Maaji",
     "slug": "maaji-restaurant",
     "scheme": "maajirestaurant",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "icon": "./assets/generated/icon.png",
     "backgroundColor": "#0f4a47",
     "splash": {
