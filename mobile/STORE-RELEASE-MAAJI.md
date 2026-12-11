@@ -113,7 +113,7 @@ certificate, keystore, `.p8`/`.p12` or password.**
 
 **Status 2026-12-11:** 1.0.0 approved; Apple + Stripe steps 1–4 done
 (Stripe iOS certificate valid to 2029-01-09); **1.0.1 (4) built with Apple Pay**
-and uploaded.
+and uploaded; submitted for review 2026-12-11.
 
 Builds up to 1.0.0 (3) have **no Apple Pay** — the app only offers it when
 it is built with `APPLE_MERCHANT_ID`. Google Pay on Android needs no build
