@@ -6,6 +6,7 @@ import {
   ticketMoney,
   paymentBanner,
   paymentFooter,
+  paymentModeLabel,
   ticketAddressLine,
   ticketReadyLine,
   ticketVenueName,
@@ -156,6 +157,13 @@ function twoColumns(left: string, right: string, width: number): string[] {
   return lines;
 }
 
+/** "12.12.26, 16:08          ABHOLUNG" — both on one line, the right one
+ *  flush right. Null when they don't fit side by side with a space. */
+export function sideBySide(left: string, right: string, width: number): string | null {
+  const gap = width - left.length - right.length;
+  return gap >= 1 ? left + " ".repeat(gap) + right : null;
+}
+
 class Ticket {
   private bytes: number[] = [];
   constructor(readonly width: number) {}
@@ -263,18 +271,28 @@ export function renderTicketEscPos(
   if (name.sub) t.line(name.sub);
   t.line(channelLine(order)).align("left").rule();
 
-  t.size(2).bold(true).line(number).size(1).bold(false).line(when);
+  const type = typeBanner(order);
+  // Date and time on the left, the order type opposite (owner, 2026-12-12).
+  const whenAndType = sideBySide(when, type, width);
+  t.size(2).bold(true).line(number).size(1).bold(false);
+  if (whenAndType) t.bold(true).line(whenAndType).bold(false);
+  else t.line(when);
   const paid = paymentBanner(order);
   if (paid) t.bold(true).lines(wrap(paid, width)).bold(false);
-  t.bold(true)
-    .lines(wrap(typeBanner(order), width))
-    .bold(false);
+  if (!whenAndType) t.bold(true).lines(wrap(type, width)).bold(false);
 
   const readyLine = ticketReadyLine(order, opts.readyAt, timeZone);
   const whenLine =
     readyLine ??
     (order.requestedFor ? `Geplant für ${clock.format(order.requestedFor)} Uhr` : null);
-  if (whenLine) t.bold(true).lines(wrap(whenLine, width)).bold(false);
+  // How the guest pays, opposite the planned time (owner, 2026-12-12).
+  const mode = paymentModeLabel(order);
+  const whenAndMode = whenLine ? sideBySide(whenLine, mode, width) : null;
+  if (whenAndMode) t.bold(true).line(whenAndMode).bold(false);
+  else {
+    if (whenLine) t.bold(true).lines(wrap(whenLine, width)).bold(false);
+    t.align("right").bold(true).line(mode).bold(false).align("left");
+  }
   if (order.orderType === "dine_in" && order.tableNumber)
     t.bold(true).line(`Tisch ${order.tableNumber}`).bold(false);
   if (order.customerName) t.lines(wrap(`Name: ${order.customerName}`, width));
@@ -344,11 +362,9 @@ export function renderTicketEscPos(
     // 2026-10-11).
     if (opts.logo) t.align("center").image(opts.logo).feed(1);
     t.align("center").bold(true).size(2).line("KÜCHENBON").size(1).bold(false).align("left");
-    t.rule().size(2).bold(true).line(number).size(1).bold(false).line(when);
-    t.align("center")
-      .bold(true)
-      .lines(wrap(typeBanner(order), width))
-      .bold(false);
+    t.rule().size(2).bold(true).line(number).size(1).bold(false);
+    if (whenAndType) t.bold(true).line(whenAndType).bold(false).align("center");
+    else t.line(when).align("center").bold(true).lines(wrap(type, width)).bold(false);
     if (whenLine) t.bold(true).lines(wrap(whenLine, width)).bold(false);
     t.align("left").rule();
     t.bold(true);

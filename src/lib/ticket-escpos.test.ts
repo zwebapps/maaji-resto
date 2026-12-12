@@ -85,6 +85,58 @@ describe("ESC/POS kitchen ticket", () => {
   });
 });
 
+describe("ESC/POS head lines (owner, 2026-12-12)", () => {
+  const pickup: TicketOrder = {
+    ...order,
+    orderType: "takeaway",
+    deliveryAddress: null,
+    requestedFor: new Date("2026-12-12T15:30:00Z"),
+    createdAt: new Date("2026-12-12T15:08:00Z"),
+    paymentStatus: "unpaid",
+    paymentProvider: null,
+    paymentMethod: null,
+  };
+  const text = (u8: Uint8Array): string => String.fromCharCode(...Array.from(u8));
+
+  it("prints the order type opposite the date and time, on both copies", () => {
+    const out = text(renderTicketEscPos(pickup, { name: "Maaji" }, { paper: 58 }));
+    const line = "12.12.26, 16:08" + " ".repeat(32 - 15 - 8) + "ABHOLUNG";
+    expect(out.split(line).length - 1).toBe(2);
+  });
+
+  it("prints how the guest pays opposite the planned time", () => {
+    const cash = text(renderTicketEscPos(pickup, { name: "Maaji" }, { paper: 58 }));
+    expect(cash).toContain("Geplant f\u0081r 16:30 Uhr" + " ".repeat(32 - 21 - 3) + "Bar");
+    const paypal = text(
+      renderTicketEscPos(
+        { ...pickup, paymentStatus: "paid", paymentProvider: "paypal" },
+        { name: "Maaji" },
+        { paper: 58, kitchenCopy: false },
+      ),
+    );
+    expect(paypal).toMatch(/Geplant f\u0081r 16:30 Uhr +PayPal/);
+    const card = text(
+      renderTicketEscPos(
+        { ...pickup, paymentStatus: "paid", paymentProvider: "stripe" },
+        { name: "Maaji" },
+        { paper: 58, kitchenCopy: false },
+      ),
+    );
+    expect(card).toMatch(/Geplant f\u0081r 16:30 Uhr +Karte/);
+  });
+
+  it("still names the payment when there is no planned time", () => {
+    const asap = text(
+      renderTicketEscPos(
+        { ...pickup, requestedFor: null },
+        { name: "Maaji" },
+        { paper: 58, kitchenCopy: false },
+      ),
+    );
+    expect(asap).toContain("Bar");
+  });
+});
+
 describe("ESC/POS offer lines", () => {
   it("puts the € first and says the regular price under an offer dish", () => {
     const out = bytes(

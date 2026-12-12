@@ -166,6 +166,19 @@ function paidVia(order: TicketOrder): string {
 }
 
 /**
+ * How the guest pays, in one or two words for the receipt: "PayPal",
+ * "Karte", "Apple Pay", "Google Pay", "Gutschein", "Geschenkkarte", or
+ * "Bar" for an order paid in the restaurant (owner, 2026-12-12: printed
+ * opposite the "Geplant für" line).
+ */
+export function paymentModeLabel(order: TicketOrder): string {
+  if (order.paymentProvider === "voucher") return "Gutschein";
+  if (order.paymentProvider === "gift_card") return "Geschenkkarte";
+  if (order.paymentStatus === "paid" || order.paymentStatus === "pending") return paidVia(order);
+  return "Bar";
+}
+
+/**
  * "Abholung ca. 18:45 Uhr" / "Lieferung ca. 19:10 Uhr" — the time the
  * restaurant promised (accepted, or the default once the accept window ran
  * out), printed on BOTH the guest's ticket and the kitchen copy (owner,
