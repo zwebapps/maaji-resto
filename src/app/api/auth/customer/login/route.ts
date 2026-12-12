@@ -4,7 +4,7 @@ import { corsPreflight, withCors } from "@/lib/cors";
 import { signInCustomerWithPassword } from "@/lib/customer-auth";
 import { resolvePreviewContext } from "@/lib/preview-context";
 import { getRestaurantSlug } from "@/lib/restaurant";
-import { checkRateLimit, LOGIN_IP } from "@/lib/rate-limit";
+import { checkRateLimit, LOGIN_EMAIL, LOGIN_IP } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/client-ip";
 import { signInRestaurant } from "@/lib/staff-auth";
 
@@ -44,6 +44,19 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return withCors(NextResponse.json({ error: "invalid" }, { status: 400 }));
+
+  // Per-address cap, the same one the dashboard login has. The per-IP cap
+  // alone let an attacker with many IPs guess one address — the owner's,
+  // which this form also signs in — without ever being slowed down.
+  const perEmail = await checkRateLimit(LOGIN_EMAIL, parsed.data.email.toLowerCase());
+  if (!perEmail.ok) {
+    return withCors(
+      NextResponse.json(
+        { error: "rate_limited" },
+        { status: 429, headers: { "Retry-After": String(perEmail.retryAfter) } },
+      ),
+    );
+  }
 
   const context = await resolvePreviewContext(await getRestaurantSlug(), null);
   if (!context) return withCors(NextResponse.json({ error: "unknown_venue" }, { status: 404 }));

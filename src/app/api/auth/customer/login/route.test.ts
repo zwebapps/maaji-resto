@@ -114,6 +114,18 @@ describe("POST /api/auth/customer/login", () => {
     );
   }
 
+  it("caps wrong guesses per address even when every guess comes from a new IP", async () => {
+    // A fresh IP per call (the helper) dodges the per-IP cap, so only the
+    // per-address cap (LOGIN_EMAIL: 10 an hour) can stop this.
+    const target = `target-${randomUUID()}@ex.com`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      statuses.push((await login(i % 2 ? target.toUpperCase() : target, "wrong-guess")).status);
+    }
+    expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
+
   it("signs a guest in with kind:guest and the unchanged body", async () => {
     const res = await login(guestEmail, PASSWORD);
     expect(res.status).toBe(200);
